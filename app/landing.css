@@ -1,0 +1,142 @@
+/*
+ * author: Walter Linhares
+ * created: 2026-12-20
+ * modified: 2026-12-20
+ */
+.simulator-opening {
+	display: grid;
+	grid-template-columns: minmax(0, 1.4fr) minmax(290px, 0.8fr);
+	align-items: center;
+	gap: clamp(26px, 5vw, 76px);
+	margin-block: clamp(18px, 3vw, 42px) 0;
+	padding: clamp(28px, 5vw, 76px);
+	border: 1px solid var(--mineral);
+	background-color: var(--paper);
+	background-image: linear-gradient(
+		to right,
+		var(--mineral) 1px,
+		transparent 1px
+	);
+	background-position: right 10px top;
+	background-repeat: no-repeat;
+	background-size: 16px 100%;
+}
+
+.simulator-pitch h1 {
+	max-width: 14ch;
+	margin-bottom: 18px;
+	font-size: clamp(2.85rem, 5.6vw, 5.75rem);
+	letter-spacing: -0.038em;
+	text-wrap: balance;
+}
+
+.simulator-pitch .opening-copy {
+	max-width: 38ch;
+}
+
+.simulator-how-link {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	gap: 14px;
+	margin-top: 16px;
+	color: var(--ember-dark);
+	font-weight: 600;
+	text-underline-offset: 0.23em;
+}
+
+.simulator-opening .entry-block {
+	align-self: center;
+	padding: clamp(20px, 3vw, 34px);
+	background: var(--concrete);
+}
+
+.simulator-opening .entry-heading h2 {
+	max-width: none;
+}
+
+.simulator-opening .entry-form .button-primary {
+	margin-top: 5px;
+}
+
+.simulator-opening .entry-message:empty {
+	min-height: 0;
+	margin-top: -10px;
+}
+
+.simulator-process {
+	display: grid;
+	grid-template-columns: minmax(155px, 0.8fr) minmax(0, 3.2fr);
+	gap: clamp(20px, 4vw, 52px);
+	padding-block: 24px;
+	margin-bottom: clamp(22px, 4vw, 50px);
+	border-bottom: 1px solid var(--mineral);
+}
+
+.simulator-process h2 {
+	max-width: 12ch;
+	margin-bottom: 0;
+	font-size: clamp(1.25rem, 2vw, 1.6rem);
+}
+
+.simulator-process ol {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 18px 32px;
+	margin: 0;
+	padding-inline-start: 1.25em;
+}
+
+.simulator-process li::marker {
+	color: var(--ember-dark);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.simulator-process li h3 {
+	margin-bottom: 7px;
+	font-size: 1.06rem;
+}
+
+.simulator-process li p {
+	max-width: 25ch;
+	margin-bottom: 0;
+	color: var(--ink-soft);
+	font-size: 0.98rem;
+	line-height: 1.4;
+}
+
+@media (max-width: 820px) {
+	.simulator-opening,
+	.simulator-process {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.simulator-process h2 {
+		max-width: none;
+	}
+}
+
+@media (max-width: 540px) {
+	.simulator-opening {
+		gap: 18px;
+		padding: 21px;
+	}
+
+	.simulator-pitch h1 {
+		font-size: clamp(2.1rem, 10vw, 3.25rem);
+		margin-bottom: 12px;
+	}
+
+	.simulator-how-link {
+		margin-top: 4px;
+	}
+
+	.simulator-process ol {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.simulator-process li p {
+		max-width: none;
+	}
+}

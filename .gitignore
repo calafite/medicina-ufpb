@@ -1,0 +1,10 @@
+# author: Walter Linhares
+# created: 2026-12-20
+# modified: 2026-12-20
+tsconfig.tsbuildinfo
+next-env.d.ts
+node_modules/
+.next/
+.env.local
+coverage/
+AGENTS.md

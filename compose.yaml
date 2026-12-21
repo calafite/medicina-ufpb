@@ -1,0 +1,13 @@
+# author: Walter Linhares
+# created: 2026-12-20
+# modified: 2026-12-20
+services:
+  demo-mongo:
+    image: mongo:8.0
+    ports:
+      - "127.0.0.1:27019:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 2s
+      timeout: 2s
+      retries: 30

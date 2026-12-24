@@ -1,37 +1,54 @@
 /*
  * author: Walter Linhares
- * created: 2026-12-20
- * modified: 2026-12-20
+ * created: 2026-12-21
+ * modified: 2026-12-24
  */
-import Link from "next/link";
-import PublicGallery from "../../components/public-gallery";
+
+import type { Metadata } from "next";
+import SiteFooter from "../../components/site-footer";
+import SiteHeader from "../../components/site-header";
+import { listPhotos } from "../../lib/server/photos";
+
+export const metadata: Metadata = { title: "Vida na UFPB" };
+export const dynamic = "force-dynamic";
 
 /**
- * serves published, sanitized gallery content and honest loading outcomes.
- * @returns the public UFPB gallery page with route navigation
+ * shows campus photos published by veterans.
+ * @returns the public gallery.
  */
-export default function UfpbPage() {
+export default async function CampusPage() {
+	const photos = await listPhotos();
 	return (
-		<main className="page-frame inner-page">
-			<header className="masthead">
-				<Link aria-label="Medicina UFPB, início" className="wordmark" href="/">
-					<span aria-hidden="true" className="wordmark-mark">
-						M
-					</span>
-					<span>
-						medicina<strong>ufpb</strong>
-					</span>
-				</Link>
-				<nav aria-label="Navegação principal" className="site-nav">
-					<Link href="/">Boletim</Link>
-					<Link href="/candidato">Candidatura</Link>
-					<Link href="/veteranos">Veteranos</Link>
-				</nav>
-			</header>
-			<PublicGallery />
-			<footer className="site-footer">
-				<p>Prévia local com dados sintéticos e nenhuma imagem inventada.</p>
-			</footer>
-		</main>
+		<div className="page">
+			<SiteHeader />
+			<main>
+				<section className="standing">
+					<h1>Vida na UFPB</h1>
+					<p>O curso de Medicina visto por quem já está nele.</p>
+				</section>
+				{photos.length === 0 ? (
+					<p className="empty">
+						Os veteranos ainda não publicaram fotos. Volte em breve.
+					</p>
+				) : (
+					<div className="gallery">
+						{photos.map((photo) => (
+							<figure key={photo.id}>
+								{/* biome-ignore lint/performance/noImgElement: already resized by the server */}
+								<img
+									alt={photo.caption}
+									height={photo.height}
+									loading="lazy"
+									src={`/api/photos/${photo.id}`}
+									width={photo.width}
+								/>
+								<figcaption>{photo.caption}</figcaption>
+							</figure>
+						))}
+					</div>
+				)}
+			</main>
+			<SiteFooter />
+		</div>
 	);
 }

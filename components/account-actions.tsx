@@ -11,15 +11,16 @@ import { send } from "../lib/client/send";
 
 /**
  * ends the session on this device.
+ * @param props page to open afterwards; the public page by default.
  * @returns a sign-out button.
  */
-export function SignOutButton() {
+export function SignOutButton({ destination = "/" }: { destination?: string }) {
 	const router = useRouter();
 
-	/** signs out and returns to the public page. */
+	/** signs out and opens the destination without the old session. */
 	async function handleClick(): Promise<void> {
 		await send("/api/auth/sign-out", "POST");
-		router.push("/");
+		router.push(destination);
 		router.refresh();
 	}
 

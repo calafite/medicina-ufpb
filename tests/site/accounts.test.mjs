@@ -220,9 +220,14 @@ test("private data stays private", async () => {
 	assert.equal(listText.includes('"counts":['), false);
 	const blocked = await fetch(`${ORIGIN}/veteranos`, {
 		headers: { cookie: other },
-		redirect: "manual",
 	});
-	assert.equal(blocked.status, 307);
+	const anonymous = await fetch(`${ORIGIN}/veteranos`);
+	for (const gate of [await blocked.text(), await anonymous.text()]) {
+		assert.ok(gate.includes("Só para quem já estuda Medicina na UFPB"));
+		for (const secret of [body.email, body.fullName, body.phone]) {
+			assert.equal(gate.includes(secret), false, secret);
+		}
+	}
 
 	const options = { method: "DELETE", cookie: owner };
 	assert.equal((await send("/api/account", {}, options)).status, 204);

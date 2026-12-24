@@ -24,8 +24,9 @@ export type AverageEstimate = {
 };
 
 const AREA_COUNT = 4;
+const GRADE_COUNT = 5;
 const MAX_HITS = 45;
-const MAX_AVERAGE = 100_000;
+const MAX_GRADE = 100_000;
 
 /**
  * checks untrusted input for four whole hit counts within the exam length.
@@ -43,26 +44,45 @@ export function isHitCounts(value: unknown): value is HitCounts {
 }
 
 /**
- * adds one table value per area to the intercept, then applies the error range
- * measured for that score band. essay grades are not an input, so their usual
- * spread is part of the range.
- * @param hits validated hit counts in area order.
- * @returns the bounded estimate, its range, and the model version.
- * @throws when a caller skips validation and passes unusable counts.
+ * checks untrusted input for one possible grade.
+ * @param value decoded request or storage value.
+ * @returns whether the value is a grade in hundredths.
  */
-export function estimateAverage(hits: HitCounts): AverageEstimate {
-	if (!isHitCounts(hits)) throw new RangeError("invalid hit counts");
-	const total = hits.reduce(
-		(sum, count, area) => sum + (model.tablesHundredths[area]?.[count] ?? 0),
-		model.interceptHundredths,
+export function isGrade(value: unknown): value is number {
+	return (
+		Number.isInteger(value) && Number(value) >= 0 && Number(value) <= MAX_GRADE
 	);
-	const point = clampAverage(total);
-	const band = model.bandEdgesHundredths.filter((edge) => point >= edge).length;
-	const [low = 0, high = 0] = model.residualsHundredths[band] ?? [];
+}
+
+/**
+ * estimates the average from hits and, when known, the expected essay grade.
+ * with an essay grade, only the four objective grades are estimated and the
+ * range covers only their error. without one, a second set of tables also
+ * covers the usual essay grade for the same hits, with a much wider range.
+ * @param hits validated hit counts in area order.
+ * @param essay expected essay grade in hundredths, or null when unknown.
+ * @returns the bounded estimate, its range, and the model version.
+ * @throws when a caller skips validation and passes unusable values.
+ */
+export function estimateAverage(
+	hits: HitCounts,
+	essay: number | null,
+): AverageEstimate {
+	if (!isHitCounts(hits)) throw new RangeError("invalid hit counts");
+	if (essay !== null && !isGrade(essay)) throw new RangeError("invalid essay");
+	const tables = essay === null ? model.withoutEssay : model.withEssay;
+	const predicted = hits.reduce(
+		(sum, count, area) => sum + (tables.tablesHundredths[area]?.[count] ?? 0),
+		tables.interceptHundredths,
+	);
+	const { bandEdgesHundredths, residualsHundredths } = tables;
+	const band = bandEdgesHundredths.filter((edge) => predicted >= edge).length;
+	const [low = 0, high = 0] = residualsHundredths[band] ?? [];
+	const point = predicted + Math.round((essay ?? 0) / GRADE_COUNT);
 	return {
-		pointHundredths: point,
-		lowerHundredths: clampAverage(point + low),
-		upperHundredths: clampAverage(point + high),
+		pointHundredths: clampAverage(point),
+		lowerHundredths: clampAverage(point + Math.min(0, low)),
+		upperHundredths: clampAverage(point + Math.max(0, high)),
 		version: model.version,
 	};
 }
@@ -73,5 +93,5 @@ export function estimateAverage(hits: HitCounts): AverageEstimate {
  * @returns the nearest possible average.
  */
 function clampAverage(value: number): number {
-	return Math.min(MAX_AVERAGE, Math.max(0, value));
+	return Math.min(MAX_GRADE, Math.max(0, value));
 }

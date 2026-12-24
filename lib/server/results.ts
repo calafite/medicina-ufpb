@@ -16,7 +16,7 @@ import {
 
 /** carries one validated submission with its private inputs. */
 export type Submission =
-	| { year: number; phase: "counts"; counts: HitCounts }
+	| { year: number; phase: "counts"; counts: HitCounts; essay?: number }
 	| { year: number; phase: "scores"; scores: readonly number[] };
 
 /** exposes one public ranking line. */
@@ -39,6 +39,8 @@ export type Standing = {
 	averageHundredths: number;
 	/** likely range, present only for estimates. */
 	rangeHundredths: readonly [number, number] | null;
+	/** whether the estimate relies on an expected essay grade. */
+	usesEssay: boolean;
 };
 
 /** groups the ranking, its size, and the viewer's position. */
@@ -64,7 +66,11 @@ export function summarize(
 	submission: Submission,
 ): Pick<
 	ResultDocument,
-	"averageHundredths" | "counts" | "rangeHundredths" | "source"
+	| "averageHundredths"
+	| "counts"
+	| "expectedEssay"
+	| "rangeHundredths"
+	| "source"
 > {
 	if (submission.phase === "scores") {
 		const total = submission.scores.reduce((sum, score) => sum + score, 0);
@@ -73,8 +79,10 @@ export function summarize(
 			source: OFFICIAL_SOURCE,
 		};
 	}
-	const estimate = estimateAverage(submission.counts);
+	const { essay } = submission;
+	const estimate = estimateAverage(submission.counts, essay ?? null);
 	return {
+		...(essay === undefined ? {} : { expectedEssay: essay }),
 		counts: [...submission.counts],
 		averageHundredths: estimate.pointHundredths,
 		rangeHundredths: [estimate.lowerHundredths, estimate.upperHundredths],
@@ -166,6 +174,7 @@ export async function readBoard(
 			rank: ahead + 1,
 			averageHundredths: own.averageHundredths,
 			rangeHundredths: own.rangeHundredths ?? null,
+			usesEssay: own.expectedEssay !== undefined,
 		},
 	};
 }

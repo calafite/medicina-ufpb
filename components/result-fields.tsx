@@ -6,7 +6,7 @@
 "use client";
 
 import type { ResultPhase } from "../lib/client/result-input.mts";
-import { AREAS, GRADES } from "../lib/enem";
+import { COUNT_FIELDS, GRADE_FIELDS } from "../lib/enem";
 import NumberFields from "./number-fields";
 
 /** holds the text of a result form before validation. */
@@ -15,7 +15,7 @@ export type ResultDraft = {
 	year: string;
 	/** counts before the results, grades after them. */
 	phase: ResultPhase;
-	/** four hit counts. */
+	/** four hit counts and the expected essay grade. */
 	counts: string[];
 	/** five official grades. */
 	scores: string[];
@@ -34,7 +34,7 @@ export function createDraft(
 	return {
 		year: String(years[0] ?? ""),
 		phase,
-		counts: ["", "", "", ""],
+		counts: ["", "", "", "", ""],
 		scores: ["", "", "", "", ""],
 	};
 }
@@ -94,24 +94,20 @@ export default function ResultFields({
 			</div>
 			{isCounts ? (
 				<NumberFields
-					inputMode="numeric"
-					labels={AREAS}
+					fields={COUNT_FIELDS}
 					onChange={(counts) => onChange({ ...draft, counts })}
-					unit="de 45"
 					values={draft.counts}
 				/>
 			) : (
 				<NumberFields
-					inputMode="decimal"
-					labels={GRADES}
+					fields={GRADE_FIELDS}
 					onChange={(scores) => onChange({ ...draft, scores })}
-					unit="pontos"
 					values={draft.scores}
 				/>
 			)}
 			<p className="hint">
 				{isCounts
-					? "Os acertos servem só para calcular a média. O ranking mostra seu usuário e a média."
+					? "Na redação, ponha a nota que você espera. Pode ficar em branco, mas a estimativa fica bem mais larga. O ranking mostra só seu usuário e a média."
 					: "Calculamos a média das cinco notas e guardamos apenas ela."}
 			</p>
 		</fieldset>

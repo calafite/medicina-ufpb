@@ -5,10 +5,13 @@
  */
 
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import RegisterForm from "../../components/register-form";
 import SiteFooter from "../../components/site-footer";
 import SiteHeader from "../../components/site-header";
+import { getMember } from "../../lib/server/auth";
 import { getSettings } from "../../lib/server/settings";
 
 export const dynamic = "force-dynamic";
@@ -17,9 +20,10 @@ export const metadata: Metadata = { title: "Criar conta" };
 
 /**
  * registers an applicant with a first result.
- * @returns the registration page.
+ * @returns the registration page, or a redirect for a signed-in member.
  */
-export default function RegisterPage() {
+export default async function RegisterPage() {
+	if (await getMember(await headers())) redirect("/painel");
 	return (
 		<div className="page">
 			<SiteHeader />

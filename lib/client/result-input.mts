@@ -18,6 +18,8 @@ export type InitialResult =
 			phase: "counts";
 			/** four objective-area counts in display order. */
 			counts: [number, number, number, number];
+			/** expected essay grade in hundredths, absent when unknown. */
+			essay?: number;
 	  }
 	| {
 			/** selected ENEM year. */
@@ -71,14 +73,55 @@ function parseScore(value: string): number | undefined {
 		: undefined;
 }
 
+/** holds usable model inputs typed by an applicant. */
+export type CountInput = {
+	/** four objective-area counts in display order. */
+	counts: [number, number, number, number];
+	/** expected essay grade in hundredths, absent when left blank. */
+	essay?: number;
+};
+
+/**
+ * reads four counts and an optional expected essay grade.
+ * a filled but invalid essay refuses the whole input instead of being ignored.
+ * @param values four count strings followed by the essay string.
+ * @returns model inputs, or undefined when any filled value is invalid.
+ */
+export function parseCountInput(
+	values: readonly string[],
+): CountInput | undefined {
+	if (values.length !== 5) return undefined;
+	const [languages, humanities, nature, mathematics] = values
+		.slice(0, 4)
+		.map(parseCount);
+	if (
+		languages === undefined ||
+		humanities === undefined ||
+		nature === undefined ||
+		mathematics === undefined
+	) {
+		return undefined;
+	}
+	const counts: CountInput["counts"] = [
+		languages,
+		humanities,
+		nature,
+		mathematics,
+	];
+	const essayText = values[4]?.trim() ?? "";
+	if (essayText === "") return { counts };
+	const essay = parseScore(essayText);
+	return essay === undefined ? undefined : { counts, essay };
+}
+
 /**
  * creates the selected first-result payload without mixing counts and scores.
- * validates the year, requires exactly four counts or five scores, and converts
+ * validates the year, requires four counts with an optional essay, or five scores, and converts
  * official decimal values to integer hundredths without rounding.
  * @param yearValue selected year text from the form.
  * @param allowedYears years supplied by the parent integration.
  * @param phase selected result type.
- * @param countValues four objective-area count strings.
+ * @param countValues four count strings followed by the expected essay.
  * @param scoreValues five official score strings, ending with redação.
  * @returns the selected result, or undefined when any selected value is invalid.
  */
@@ -99,26 +142,8 @@ export function buildInitialResult(
 	}
 
 	if (phase === "counts") {
-		if (countValues.length !== 4) {
-			return undefined;
-		}
-
-		const [languageCount, humanitiesCount, natureCount, mathematicsCount] =
-			countValues.map(parseCount);
-		if (
-			languageCount === undefined ||
-			humanitiesCount === undefined ||
-			natureCount === undefined ||
-			mathematicsCount === undefined
-		) {
-			return undefined;
-		}
-
-		return {
-			year,
-			phase,
-			counts: [languageCount, humanitiesCount, natureCount, mathematicsCount],
-		};
+		const input = parseCountInput(countValues);
+		return input ? { year, phase, ...input } : undefined;
 	}
 
 	if (phase === "scores") {

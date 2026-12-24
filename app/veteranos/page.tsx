@@ -7,10 +7,10 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { PhotoForm, RemovePhoto } from "../../components/photo-tools";
 import SiteFooter from "../../components/site-footer";
 import SiteHeader from "../../components/site-header";
+import VeteranGate from "../../components/veteran-gate";
 import { formatPoints } from "../../lib/enem";
 import {
 	type ApplicantPage,
@@ -30,7 +30,7 @@ const DAY = new Intl.DateTimeFormat("pt-BR", {
 /**
  * gives veterans the applicant contacts and the photo tools.
  * @param props query with the applicant page.
- * @returns the veteran page, or a redirect for other visitors.
+ * @returns the veteran page, or an entry page without data for other visitors.
  */
 export default async function VeteranPage({
 	searchParams,
@@ -38,8 +38,9 @@ export default async function VeteranPage({
 	searchParams: Promise<{ pagina?: string }>;
 }) {
 	const member = await getMember(await headers());
-	if (!member) redirect("/entrar");
-	if (member.role !== "veteran") redirect("/painel");
+	if (member?.role !== "veteran") {
+		return <VeteranGate username={member?.username} />;
+	}
 	const requested = Number((await searchParams).pagina ?? "1");
 	const page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1;
 	const year = getSettings().years[0] ?? new Date().getFullYear();

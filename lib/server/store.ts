@@ -51,6 +51,8 @@ export type ResultDocument = {
 	phase: Phase;
 	/** private model inputs, kept only for estimates. */
 	counts?: readonly number[];
+	/** private expected essay grade in hundredths, when the member gave one. */
+	expectedEssay?: number;
 	/** average in hundredths of a point. */
 	averageHundredths: number;
 	/** likely range, present only for estimates. */

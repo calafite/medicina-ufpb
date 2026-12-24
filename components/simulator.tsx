@@ -8,14 +8,14 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { keepDraft } from "../lib/client/draft";
+import { parseCountInput } from "../lib/client/result-input.mts";
 import {
-	AREAS,
-	CUTOFF,
+	COUNT_FIELDS,
 	describeGap,
 	formatPoints,
 	formatRange,
 } from "../lib/enem";
-import { estimateAverage, isHitCounts } from "../lib/model/enem-average.mts";
+import { estimateAverage } from "../lib/model/enem-average.mts";
 import NumberFields from "./number-fields";
 import Spine from "./spine";
 
@@ -29,12 +29,12 @@ const HIGHEST_LEVEL = 85_000;
  */
 export default function Simulator() {
 	const router = useRouter();
-	const [values, setValues] = useState(["", "", "", ""]);
-	const counts = values.map((value) =>
-		/^\d{1,2}$/.test(value) ? Number(value) : Number.NaN,
-	);
-	const estimate = isHitCounts(counts) ? estimateAverage(counts) : null;
-	const isOutOfRange = counts.some((count) => count > 45);
+	const [values, setValues] = useState(["", "", "", "", ""]);
+	const input = parseCountInput(values);
+	const estimate = input
+		? estimateAverage(input.counts, input.essay ?? null)
+		: null;
+	const isFilled = values.slice(0, 4).every((value) => value.trim() !== "");
 
 	/** keeps the counts and opens the account form. */
 	function handleSubmit(event: React.FormEvent<HTMLFormElement>): void {
@@ -50,10 +50,8 @@ export default function Simulator() {
 				<fieldset>
 					<legend>Quantas questões você acertou?</legend>
 					<NumberFields
-						inputMode="numeric"
-						labels={AREAS}
+						fields={COUNT_FIELDS}
 						onChange={setValues}
-						unit="de 45"
 						values={values}
 					/>
 				</fieldset>
@@ -62,7 +60,9 @@ export default function Simulator() {
 						<>
 							<strong>{formatPoints(estimate.pointHundredths)}</strong>
 							<span>
-								média estimada, provavelmente entre{" "}
+								{input?.essay === undefined
+									? "média estimada sem a redação, provavelmente entre "
+									: "média estimada se a redação vier assim, provavelmente entre "}
 								{formatRange([
 									estimate.lowerHundredths,
 									estimate.upperHundredths,
@@ -73,9 +73,9 @@ export default function Simulator() {
 						</>
 					) : (
 						<span>
-							{isOutOfRange
-								? "Cada área tem 45 questões. Confira os acertos."
-								: `Preencha as quatro áreas para ver sua média. O último corte foi ${formatPoints(CUTOFF.hundredths)}.`}
+							{isFilled
+								? "Confira os valores: até 45 acertos por área e até 1000 na redação."
+								: "Preencha as quatro áreas. Na redação, ponha a nota que você espera ou deixe em branco."}
 						</span>
 					)}
 				</output>

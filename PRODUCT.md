@@ -20,7 +20,7 @@ Applicants enter subject performance and receive one ENEM average, a ranking pos
 
 ## Capabilities and Constraints
 
-- Before results: four hit counts produce an estimate. After results: five official grades produce their plain mean, as UFPB weighs them equally.
+- Before results: four hit counts and an optional expected essay grade produce an estimate. After results: five official grades produce their plain mean, as UFPB weighs them equally.
 - The ranking shows only username, average, and position. Estimates and official averages never share a list.
 - Names, emails, and phones are visible only to veterans. Subject performance is visible to nobody else.
 - Never present a position as an admission probability.

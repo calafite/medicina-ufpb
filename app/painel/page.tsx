@@ -106,12 +106,25 @@ function StandingSummary({
 			</h1>
 			<p>
 				Você está {describeGap(mine.averageHundredths)} da ampla concorrência.{" "}
-				{mine.rangeHundredths
-					? `Sua média oficial deve ficar entre ${formatRange(mine.rangeHundredths)}.`
-					: "Esta é a média das suas cinco notas oficiais."}
+				{describeRange(mine)}
 			</p>
 		</section>
 	);
+}
+
+/**
+ * explains how far the official average may be from an estimate.
+ * @param mine own result.
+ * @returns one sentence that names the assumption behind the range.
+ */
+function describeRange(mine: Standing): string {
+	if (!mine.rangeHundredths) {
+		return "Esta é a média das suas cinco notas oficiais.";
+	}
+	const range = formatRange(mine.rangeHundredths);
+	return mine.usesEssay
+		? `Se a redação vier como você espera, a média oficial deve ficar entre ${range}.`
+		: `Sem a redação, a média oficial pode ficar entre ${range}. Informe a nota que você espera para estreitar.`;
 }
 
 /**

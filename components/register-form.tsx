@@ -143,6 +143,6 @@ export default function RegisterForm({ years }: { years: readonly number[] }) {
  */
 export function describeInvalid(phase: "counts" | "scores"): string {
 	return phase === "counts"
-		? "Informe os acertos das quatro áreas, de 0 a 45."
+		? "Informe os acertos das quatro áreas, de 0 a 45. A redação esperada, se houver, vai de 0 a 1000."
 		: "Informe as cinco notas, de 0 a 1000, com até duas casas decimais.";
 }

@@ -295,7 +295,7 @@ a:hover {
 
 .hero h1 {
 	max-width: 13ch;
-	font-size: clamp(2.7rem, 6vw, 5.4rem);
+	font-size: clamp(2.7rem, min(6vw, 9.4vh), 5.4rem);
 	letter-spacing: -0.035em;
 	line-height: 0.98;
 }
@@ -316,6 +316,17 @@ a:hover {
 
 .simulator fieldset {
 	width: 100%;
+}
+
+@media (min-width: 1100px) {
+	.simulator {
+		max-width: 720px;
+	}
+
+	.simulator .number-fields {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 12px;
+	}
 }
 
 legend {
@@ -490,6 +501,10 @@ legend {
 .form > *,
 .form fieldset {
 	width: 100%;
+}
+
+.narrow .number-fields {
+	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
 }
 
 .form > .button {
@@ -747,7 +762,8 @@ tr[aria-current] td {
 		padding-block: 16px;
 	}
 
-	.number-fields {
+	.number-fields,
+	.narrow .number-fields {
 		grid-template-columns: 1fr 1fr;
 	}
 

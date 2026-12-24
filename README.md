@@ -32,26 +32,43 @@ Verificações: `npm run lint`, `npm run typecheck`, `npm test`. Com o site no a
 ## Dados guardados
 
 - Nome, e-mail e telefone aparecem só para veteranos.
-- Os quatro acertos ficam guardados com a estimativa e nunca aparecem para outras pessoas.
+- Os quatro acertos e a redação esperada ficam guardados com a estimativa e nunca aparecem para outras pessoas.
 - Das notas oficiais fica guardada apenas a média; as cinco notas são descartadas.
 - Apagar a conta remove perfil, resultados e sessões.
 
 ## Modelo da média
 
-Soma de quatro tabelas, uma por área, ajustadas por mínimos quadrados sobre 5.924.503 provas completas de 2024 e 2025. Treinado só em 2024 e testado em 2025:
+Soma de quatro tabelas, uma por área, ajustadas por mínimos quadrados sobre 8.493.693 provas completas de 2023, 2024 e 2025. Há dois conjuntos de tabelas:
 
-| Medida | Todos | Estimativa acima de 700 |
-|---|---|---|
-| Erro médio | 23,36 pontos | 19,12 pontos |
-| Viés | -4,99 | 6,92 |
-| Acerto da faixa de 80% | 80,2% | 55,4% |
+- **Com a redação esperada:** estima as quatro notas objetivas e soma um quinto da redação informada.
+- **Sem a redação:** estima também a redação típica de quem teve os mesmos acertos.
 
-Chutar sempre a média geral erraria 69,55 pontos. Como a faixa treinada em um só ano falhou nas notas altas, a faixa publicada usa os erros cruzados dos dois anos. Ela ainda não foi testada em um terceiro ano. A redação não entra no cálculo, então sua variação faz parte da faixa.
+Cada ano foi previsto por um modelo treinado só com os outros dois. Erro médio absoluto, em pontos:
 
-Para treinar de novo:
+| Ano testado | Com redação | Com redação, média acima de 750 | Sem redação |
+|---|---|---|---|
+| 2023 | 10,46 | 4,83 | 27,09 |
+| 2024 | 9,21 | 7,95 | 25,05 |
+| 2025 | 9,78 | 12,43 | 22,82 |
+
+Limites conhecidos:
+
+- A coluna "com redação" usa a nota verdadeira. Se a pessoa errar a própria redação em 50 pontos, a média muda 10.
+- São erros médios, não máximos: parte das provas erra mais de 15 pontos.
+- A dificuldade muda a cada edição. Em 2025, acima de 750, o modelo ficou 12,4 pontos abaixo do real, e a faixa de 80% montada sem 2025 acertou só 18% desses casos. A faixa publicada inclui os erros dos três anos.
+- Sem a redação não há como chegar a 15 pontos: ela vale um quinto da média, e os acertos dizem pouco sobre ela.
+
+`npm test` recusa um modelo cujo erro médio com redação passe de 15 pontos em um ano não visto.
+
+Para treinar de novo, envie cada tabela de resultados pela entrada padrão:
 
 ```sh
-uv run tools/train_enem_model.py extract 2024 microdados_enem_2024.zip rows-2024.bin
-uv run tools/train_enem_model.py extract 2025 microdados_enem_2025.zip rows-2025.bin
-uv run tools/train_enem_model.py fit rows-2024.bin rows-2025.bin lib/model/enem-average.json
+7z e -so microdados_enem_2024.zip microdados_enem_2024/DADOS/RESULTADOS_2024.csv \
+  | uv run tools/train_enem_model.py extract rows-2024.bin
+uv run tools/train_enem_model.py fit lib/model/enem-average.json \
+  2023=rows-2023.bin 2024=rows-2024.bin 2025=rows-2025.bin
 ```
+
+2024 e 2025 vieram dos arquivos do Inep. O servidor do Inep recusou o download de 2023, então esse ano veio de um [espelho público](https://huggingface.co/datasets/Luc4s-Carv/educadados-token) com 3.933.955 linhas, todas bem formadas.
+
+O corte vem da lista da chamada regular publicada pela UFPB em 29/01/2026 (130 nomes): 811,08 no primeiro semestre e 804,80 no segundo, na ampla concorrência.

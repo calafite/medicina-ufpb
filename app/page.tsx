@@ -42,15 +42,18 @@ export default function HomePage() {
 						<div>
 							<dt>{formatPoints(CUTOFF.hundredths)} no último corte</dt>
 							<dd>
-								Ampla concorrência no {CUTOFF.edition}. As cotas têm cortes
-								próprios, mais baixos.
+								Menor média da ampla concorrência no {CUTOFF.edition}, para
+								entrar no segundo semestre. Para o primeiro, foi{" "}
+								{formatPoints(CUTOFF.firstSemesterHundredths)}. As cotas têm
+								cortes próprios, mais baixos.
 							</dd>
 						</div>
 						<div>
-							<dt>5,9 milhões de provas</dt>
+							<dt>8,5 milhões de provas</dt>
 							<dd>
-								A estimativa vem dos microdados do Inep de 2024 e 2025. No teste
-								com 2025, o erro médio foi de 23 pontos.
+								A estimativa vem dos microdados do Inep de 2023 a 2025. Sabendo
+								a redação, ela erra cerca de 10 pontos em média; sem ela, cerca
+								de 25.
 							</dd>
 						</div>
 					</dl>

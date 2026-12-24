@@ -70,6 +70,19 @@ test("applicant registers, signs in, and saves grades", async () => {
 	const cookie = readCookie(created);
 	assert.ok(cookie);
 	const scores = [70000, 70000, 70000, 80000, 96000];
+	const essay = { ...body.result, essay: 90000 };
+	const options = { method: "PUT", cookie };
+	assert.equal((await send("/api/results", essay, options)).status, 204);
+	const estimated = await fetch(`${ORIGIN}/painel`, { headers: { cookie } });
+	assert.ok((await estimated.text()).includes("Se a redação vier como"));
+	essay.essay = 100001;
+	assert.equal((await send("/api/results", essay, options)).status, 400);
+	const signIn = await fetch(`${ORIGIN}/entrar`, {
+		headers: { cookie },
+		redirect: "manual",
+	});
+	assert.equal(signIn.status, 307);
+
 	const saved = await send(
 		"/api/results",
 		{ year: 2026, phase: "scores", scores },
@@ -201,6 +214,7 @@ test("private data stays private", async () => {
 	const list = await fetch(`${ORIGIN}/veteranos`, {
 		headers: { cookie: veteran },
 	});
+	assert.equal(rankingText.includes("expectedEssay"), false);
 	const listText = (await list.text()).replaceAll('\\"', '"');
 	assert.ok(listText.includes(body.email));
 	assert.equal(listText.includes('"counts":['), false);

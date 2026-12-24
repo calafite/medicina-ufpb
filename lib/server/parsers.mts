@@ -6,6 +6,8 @@
 
 /** defines strict member request types and their server-boundary parsers. */
 
+import { isGrade } from "../model/enem-average.mts";
+
 /** stores one validated first-result phase with no cross-phase fields. */
 export type MemberResult =
 	| {
@@ -15,6 +17,8 @@ export type MemberResult =
 			phase: "counts";
 			/** four whole-number counts in objective-area order. */
 			counts: [number, number, number, number];
+			/** expected essay grade in hundredths, absent when unknown. */
+			essay?: number;
 	  }
 	| {
 			/** selected allowed ENEM year. */
@@ -68,7 +72,6 @@ const MAXIMUM_BODY_BYTES = 16 * 1024;
 const MAXIMUM_EMAIL_LOCAL_LENGTH = 64;
 const MAXIMUM_PASSWORD_LENGTH = 256;
 const MAXIMUM_CODE_LENGTH = 128;
-const MAXIMUM_SCORE_HUNDREDTHS = 100_000;
 const PROFILE_KEYS = ["email", "username", "password", "fullName", "phone"];
 const REGISTRATION_KEYS = [...PROFILE_KEYS, "result"];
 const VETERAN_KEYS = [...PROFILE_KEYS, "code"];
@@ -276,9 +279,11 @@ function parseCountResult(
 	value: unknown,
 	allowedYears: readonly number[],
 ): MemberResult | undefined {
+	const hasEssay = isRecord(value) && Object.hasOwn(value, "essay");
+	const keys = hasEssay ? [...COUNT_RESULT_KEYS, "essay"] : COUNT_RESULT_KEYS;
 	if (
 		!isRecord(value) ||
-		!hasExactKeys(value, COUNT_RESULT_KEYS) ||
+		!hasExactKeys(value, keys) ||
 		value.phase !== "counts" ||
 		!Number.isInteger(value.year) ||
 		!allowedYears.includes(Number(value.year)) ||
@@ -286,11 +291,14 @@ function parseCountResult(
 	) {
 		return undefined;
 	}
+	const { essay } = value;
+	if (hasEssay && !isGrade(essay)) return undefined;
 
 	return {
 		year: Number(value.year),
 		phase: "counts",
 		counts: value.counts,
+		...(isGrade(essay) ? { essay } : {}),
 	};
 }
 
@@ -302,16 +310,7 @@ function parseCountResult(
 function isScoreTuple(
 	value: unknown,
 ): value is [number, number, number, number, number] {
-	return (
-		Array.isArray(value) &&
-		value.length === 5 &&
-		value.every(
-			(score) =>
-				Number.isSafeInteger(score) &&
-				score >= 0 &&
-				score <= MAXIMUM_SCORE_HUNDREDTHS,
-		)
-	);
+	return Array.isArray(value) && value.length === 5 && value.every(isGrade);
 }
 
 /**
